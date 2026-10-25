@@ -1,196 +1,235 @@
 import type { ReactNode } from "react";
-import { Avatar, Bar, Big, Body, Btn, Card, Chip, Chips, Field, Grow, Header, Lbl, ListItem, MapView, Muted, Pill, QR, Row, Spacer, Stepper, Tabs } from "../kit";
+import { Avatar, Bar, Big, Body, Btn, Card, Chip, Chips, Field, Grow, Header, Lbl, ListItem, MapView, Muted, Pill, QR, Row, Spacer, Tabs } from "../kit";
 import { MI } from "../micons";
 import { Language, Login, Otp, Splash } from "./common";
 
+// Sample data matches the mill dashboard: driver Nimal P., lorry LB-4521, order OF-20418 for S. Kumar Traders.
 const B = "/driver";
 const p = (s: string) => `${B}/${s}/`;
-const tabs: [string, string, string][] = [["home", "⌂", "Home"], ["trips", "▤", "Trips"], ["earnings", "◈", "Earnings"], ["profile", "◉", "Profile"]];
+const tabs: [string, string, string][] = [["home", "⌂", "Home"], ["trips", "▤", "Trips"], ["profile", "◉", "Me"]];
 const T = ({ a }: { a: string }) => <Tabs items={tabs} active={a} base={B} />;
 const Bell = () => <a href={p("notifications")} className="m-icon" aria-label="Notifications"><MI.bell s={16} /><span className="m-dot" /></a>;
+const Flex = ({ children }: { children: ReactNode }) => <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>{children}</div>;
+const Steps = ({ at }: { at: number }) => (
+  <div className="m-stepper">
+    {["Trip", "Load", "Drive", "Gate", "Done"].map((l, i) => (
+      <div key={l} className={`m-step ${i < at ? "done" : i === at ? "cur" : ""}`}><i>{i < at ? "✓" : i + 1}</i><span>{l}</span></div>
+    ))}
+  </div>
+);
 
 export const driverScreens: Record<string, () => ReactNode> = {
-  splash: () => <Splash appName="Driver" next={p("language")} sub="Loads without phone calls. Paid per trip." />,
-  language: () => <Language next={p("login")} />,
+  splash: () => <Splash appName="Driver" next={p("language")} sub="Your trip, your gate number and your QR pass in one place" />,
+  language: () => <Language next={p("invite")} />,
+
+  invite: () => (
+    <>
+      <Header title="You've been invited" sub="From an SMS link" />
+      <Body>
+        <div className="m-center" style={{ gap: 8, padding: "10px 0" }}>
+          <div className="m-success"><MI.truck s={36} /></div>
+          <Big size={22}>S. Kumar Traders</Big>
+          <Muted>added you as their driver</Muted>
+        </div>
+        <Card>
+          <Row l="Invited by" r="S. Kumar · 071 555 2380" />
+          <Row l="Your lorry" r="LB-4521 · 10 t" />
+          <Row l="Your number" r="+94 71 555 4521" />
+        </Card>
+        <Muted>No smartphone? You will still get trips by SMS with a QR link.</Muted>
+        <Grow />
+        <Btn kind="ghost">Not you?</Btn>
+        <Btn to={p("login")}>Accept & continue</Btn>
+      </Body>
+    </>
+  ),
+
   login: () => <Login next={p("otp")} role="Driver · லொறி ஓட்டுநர்" />,
   otp: () => <Otp next={p("register")} back={p("login")} />,
 
   register: () => (
     <>
-      <Header title="Your lorry" sub="Registration · step 2 of 3" back={p("otp")} />
+      <Header title="Your details" sub="One-time setup" back={p("otp")} />
       <Body>
-        <Stepper step={2} labels={["Driver", "Vehicle", "Documents"]} />
-        <Field label="Vehicle number" value="LB-4521" />
-        <div className="m-grid2"><Field label="Type" value="Lorry (6 wheel)" /><Field label="Capacity" value="10,000" suffix="kg" /></div>
-        <div><Lbl>Lorry photos</Lbl><Spacer h={6} /><div className="m-grid3"><div className="m-photo tick" /><div className="m-photo tick" style={{ filter: "hue-rotate(160deg)" }} /><div className="m-photo add">+</div></div></div>
-        <Field label="Owner" value="I am the owner" suffix="Change" />
+        <Field label="Full name" value="Nimal Perera" />
+        <Field label="Driving licence no." value="B1234567" />
+        <div><Lbl>Licence photo</Lbl><Spacer h={6} /><div className="m-grid3"><div className="m-photo tick" /><div className="m-photo add">+</div><div /></div></div>
+        <Field label="NIC" value="198523401122" />
+        <Card tone="soft"><Row l="Lorry (from your retailer)" r="LB-4521" /></Card>
+        <Card><Flex><div><b>Share location on trips</b><br /><Muted>So the mill and retailer can see the lorry</Muted></div><span className="m-switch" /></Flex></Card>
         <Grow />
-        <Btn to={p("home")}>Next: documents</Btn>
+        <Btn to={p("home")}>Save</Btn>
       </Body>
     </>
   ),
 
   home: () => (
     <>
-      <Header title="Nimal" sub="LB-4521 · 10 t" right={<Bell />} />
+      <Header title="Nimal" sub="LB-4521 · S. Kumar Traders" right={<Bell />} />
       <Body>
-        <Card tone="app">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div><Big size={22}>You&apos;re online</Big><Muted>Receiving jobs near Akkaraipattu</Muted></div>
-            <span className="m-switch" />
-          </div>
+        <Card tone="app" to={p("trip")}>
+          <Flex><Lbl>New trip · OF-20418</Lbl><Pill tone="app">Today</Pill></Flex>
+          <Big size={22}>Akkaraipattu → Anchor Mill A</Big>
+          <Row l="Nadu · 8.2 t" r="Deliver 12:40–13:00" />
         </Card>
-        <div className="m-grid2">
-          <Card><Lbl>Today&apos;s trips</Lbl><Big>2</Big></Card>
-          <Card><Lbl>Today&apos;s earnings</Lbl><Big size={22}>LKR 36,200</Big></Card>
+        <Card>
+          <Lbl>What to do next</Lbl>
+          <div className="m-check"><i />Load at S. Kumar Traders</div>
+          <div className="m-check"><i />Confirm load → get gate no. & QR</div>
+          <div className="m-check"><i />Drive to the mill, show the QR</div>
+        </Card>
+        <b style={{ fontSize: 13 }}>Next</b>
+        <div className="m-list">
+          <ListItem icon={<MI.truck />} title="OF-20436 · Anchor Mill A" sub="Nadu 9.25 t · after collection (≈ Tue)" right={<Pill tone="idle">Waiting</Pill>} />
         </div>
-        <Card tone="warn" to={p("offer")}>
-          <div style={{ display: "flex", justifyContent: "space-between" }}><b>New job offer</b><Pill tone="warn">0:24</Pill></div>
-          <Spacer h={4} />
-          <Big size={24}>LKR 18,500</Big>
-          <Muted>Akkaraipattu → Anchor Mill A · 42 km · 8.2 t</Muted>
-        </Card>
-        <b>Upcoming</b>
-        <div className="m-list"><ListItem to={p("pickup")} icon={<MI.truck />} title="OF-20431 · Anchor Mill B" sub="Tomorrow 07:00 pickup" right={<Pill tone="idle">Booked</Pill>} /></div>
       </Body>
       <T a="home" />
     </>
   ),
 
-  offer: () => (
+  trip: () => (
     <>
-      <Header title="Job offer" sub="Accept within 24 s" back={p("home")} />
+      <Header title="Trip OF-20418" sub="From S. Kumar Traders" back={p("home")} />
       <Body>
-        <Card tone="app"><Lbl>Fare</Lbl><Big size={34}>LKR 18,500</Big><Row l="Distance" r="42 km · ≈ 55 min" /></Card>
+        <Steps at={0} />
         <Card>
-          <div className="m-timeline">
-            <div className="t done"><i /><div><b>Pickup · 07:30</b><span>Field, Akkaraipattu Rd</span></div></div>
-            <div className="t cur"><i /><div><b>Drop · slot 11:00</b><span>Anchor Mill A, Gate 1</span></div></div>
-          </div>
-        </Card>
-        <Card><Row l="Load" r="Samba · 164 bags · ≈ 8,200 kg" /><Row l="Dealer" r="S. Kumar Traders" /><Row l="Loading crew" r="Booked · 4 workers" /></Card>
-        <Bar pct={80} tone="#d99a0b" />
-        <Grow />
-        <div className="m-grid2"><Btn kind="line" to={p("home")}>Reject</Btn><Btn to={p("pickup")}>Accept</Btn></div>
-      </Body>
-    </>
-  ),
-
-  pickup: () => (
-    <>
-      <Header title="To pickup" sub="OF-20418 · 4 km" back={p("home")} />
-      <Body>
-        <MapView h={260} progress={0.3} />
-        <Card>
-          <Lbl>Pickup</Lbl><b>Field, Akkaraipattu Rd</b><br /><Muted>Near the temple junction · green gate</Muted>
-          <Spacer h={8} />
           <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-            <Avatar>SK</Avatar><div style={{ flex: 1 }}><b>S. Kumar</b><br /><Muted>Dealer</Muted></div>
+            <Avatar>SK</Avatar><div style={{ flex: 1 }}><b>S. Kumar Traders</b><br /><Muted>Retailer · 071 555 2380</Muted></div>
             <span className="m-icon" style={{ background: "var(--app)", color: "#fff", border: 0 }}><MI.phone s={16} /></span>
           </div>
         </Card>
-        <Grow />
-        <Btn to={p("loading")}>I&apos;ve arrived</Btn>
-      </Body>
-    </>
-  ),
-
-  loading: () => (
-    <>
-      <Header title="Loading" sub="OF-20418 · at field" back={p("pickup")} />
-      <Body>
         <Card>
-          {[["Loading crew arrived", 1], ["Bags counted", 1], ["IoT reading synced", 1], ["Dealer confirmed reading", 0]].map(([t, d]) => (
-            <div key={t as string} className={`m-check ${d ? "done" : ""}`}><i>{d ? "✓" : ""}</i>{t}</div>
-          ))}
+          <Row l={<><MI.pin s={14} /> Pickup</>} r="Main Rd, Akkaraipattu" />
+          <Muted>Store near the clock tower · 2 km</Muted>
+          <Row l="Paddy" r="Nadu · Wet" />
+          <Row strong l="Tons" r="8.2 t" />
         </Card>
         <Card tone="soft">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div><Lbl>Bags loaded</Lbl><Big size={30}>158 / 164</Big></div>
-            <div style={{ display: "flex", gap: 6 }}><span className="m-btn m-btn-line m-btn-sm">−</span><span className="m-btn m-btn-line m-btn-sm">+</span></div>
-          </div>
-          <Spacer h={6} /><Bar pct={96} />
+          <Row l={<><MI.pin s={14} /> Deliver to</>} r="Anchor Mill A" />
+          <Muted>Uhana Rd, Ampara · 31 km from pickup</Muted>
+          <Row strong l="Date & time" r="Today 12:40–13:00" />
         </Card>
-        <Card><Row l="Weight (IoT)" r="8,200 kg" /><Row l="Moisture" r="14.2%" /></Card>
         <Grow />
-        <Btn to={p("photos")}>Next: photo proof</Btn>
+        <Btn kind="line">Navigate to pickup</Btn>
+        <Btn to={p("load")}>Start loading</Btn>
       </Body>
     </>
   ),
 
-  photos: () => (
+  load: () => (
     <>
-      <Header title="Photo proof" sub="At least 2 photos" back={p("loading")} />
+      <Header title="Confirm load" sub="OF-20418" back={p("trip")} />
       <Body>
-        <div className="m-grid2">
-          <div className="m-photo tick" />
-          <div className="m-photo tick" style={{ filter: "hue-rotate(25deg) brightness(.9)" }} />
-          <div className="m-photo add"><MI.cam s={26} /></div>
-          <div className="m-photo add">+</div>
-        </div>
-        <Field label="Bag count" value="164" />
-        <Field label="Note (optional)" placeholder="e.g. 2 bags slightly wet" />
-        <Card tone="soft"><Row l="Upload" r={<Pill tone="ok">2 of 2 uploaded</Pill>} /></Card>
+        <Steps at={1} />
+        <Field label="Tons loaded" value="8.2" suffix="t" focus />
+        <Card>
+          <div className="m-check done"><i>✓</i>Deliver to Anchor Mill A, Uhana Rd, Ampara</div>
+          <div className="m-check done"><i>✓</i>Today, 12:40–13:00</div>
+          <div className="m-check done"><i>✓</i>Order says 8.2 t</div>
+        </Card>
+        <Muted>Once you confirm, the mill gives you a gate number and the QR pass appears.</Muted>
         <Grow />
-        <Btn to={p("trip")}>Start trip to mill</Btn>
+        <div className="m-key">
+          {["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"].map((k, i) => <span key={i}>{k}</span>)}
+        </div>
+        <Btn to={p("pass")}>Confirm load</Btn>
       </Body>
     </>
   ),
 
-  trip: () => (
+  pass: () => (
     <>
-      <Header title="To Anchor Mill A" sub="Slot 11:00 · Gate 1" back={p("photos")} />
+      <Header title="Your gate pass" sub="OF-20418 · loaded 8.2 t" back={p("load")} />
+      <Body>
+        <Steps at={2} />
+        <div className="m-grid2">
+          <Card tone="app" style={{ textAlign: "center" }}><Lbl>Gate</Lbl><Big size={40}>1</Big></Card>
+          <Card style={{ textAlign: "center" }}><Lbl>Slot</Lbl><Big size={28}>13:00</Big></Card>
+        </div>
+        <div className="m-center" style={{ gap: 6 }}><QR size={130} /><Muted>Valid until tomorrow 13:00</Muted></div>
+        <Grow />
+        <Btn to={p("drive")}>Start trip & share location</Btn>
+      </Body>
+    </>
+  ),
+
+  drive: () => (
+    <>
+      <Header title="To Anchor Mill A" sub="Gate 1 · slot 13:00" back={p("pass")} right={<Pill tone="ok">● Sharing</Pill>} />
       <Body>
         <MapView h={250} progress={0.62} />
-        <div className="m-grid3">
-          <Card><Lbl>ETA</Lbl><Big size={20}>10:40</Big></Card>
-          <Card><Lbl>Speed</Lbl><Big size={20}>48</Big><Muted>km/h</Muted></Card>
-          <Card><Lbl>Score</Lbl><Big size={20}>92</Big></Card>
-        </div>
-        <Card tone="warn"><div style={{ display: "flex", gap: 8, alignItems: "center" }}><MI.alert s={16} /><span style={{ fontWeight: 700 }}>Harsh braking at 08:52</span></div><Muted>Drive smoothly to protect the load and your score.</Muted></Card>
+        <Card>
+          <Flex>
+            <div><Lbl>ETA</Lbl><Big>12:40</Big></div>
+            <div style={{ textAlign: "right" }}><Lbl>Left</Lbl><Big size={22}>12 km</Big></div>
+          </Flex>
+          <Spacer h={6} /><Bar pct={62} />
+        </Card>
+        <Muted>The mill and S. Kumar Traders can see your lorry until the gate scan.</Muted>
         <Grow />
-        <Btn to={p("gate")}>Arrived at mill</Btn>
+        <Btn to={p("gate")}>I&apos;m at the gate: show QR</Btn>
       </Body>
     </>
   ),
 
   gate: () => (
     <>
-      <Header title="Gate check-in" sub="Show this to the mill worker" back={p("trip")} />
+      <Header title="Show this to gate staff" sub="Anchor Mill A" back={p("drive")} />
       <Body>
-        <Card style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, padding: 20 }}>
-          <QR size={190} />
-          <Big size={22}>OF-20418</Big>
-          <Muted>LB-4521 · Nimal P.</Muted>
-        </Card>
-        <div className="m-grid2">
-          <Card tone="soft"><Lbl>Gate</Lbl><Big>1</Big></Card>
-          <Card tone="soft"><Lbl>Queue</Lbl><Big>2nd</Big></Card>
+        <Steps at={3} />
+        <div className="m-center" style={{ gap: 10, padding: "6px 0" }}>
+          <QR size={200} />
+          <Big size={22}>OF-20418 · LB-4521</Big>
+          <Pill tone="app">Gate 1</Pill>
         </div>
+        <Card tone="soft"><Flex><Muted>Waiting for scan…</Muted><MI.scan s={18} /></Flex></Card>
+        <Muted>QR won&apos;t scan? Staff can type OF-20418.</Muted>
         <Grow />
-        <Btn kind="line" to={p("complete")}>Simulate: receipt confirmed</Btn>
+        <Btn to={p("done")}>Scanned ✓ · unloading, then done</Btn>
       </Body>
     </>
   ),
 
-  complete: () => (
+  done: () => (
     <>
-      <Header title="Trip complete" />
+      <Header title="Delivery completed" sub="OF-20418" back={p("home")} />
       <Body>
-        <div className="m-center" style={{ gap: 8, padding: "10px 0" }}>
+        <Steps at={5} />
+        <div className="m-center" style={{ gap: 6, padding: "6px 0" }}>
           <div className="m-success">✓</div>
-          <Big size={22}>Well done, Nimal!</Big>
-          <Muted>Paddy received at Anchor Mill A</Muted>
+          <Lbl>Net weight</Lbl>
+          <Big size={34}>8,300 kg</Big>
         </div>
-        <Card tone="app"><Lbl>You earned</Lbl><Big size={32}>LKR 18,500</Big><Muted>Paid to your bank within 24 h</Muted></Card>
-        <div className="m-grid3">
-          <Card><Lbl>Distance</Lbl><b>42 km</b></Card>
-          <Card><Lbl>Time</Lbl><b>58 min</b></Card>
-          <Card><Lbl>Score</Lbl><b>92</b></Card>
-        </div>
-        <Card><Lbl>Rate the dealer</Lbl><div style={{ fontSize: 24, color: "#f4b740", letterSpacing: 4 }}>★★★★★</div></Card>
+        <Card>
+          <Row l="Gross" r="14,600 kg" />
+          <Row l="Tare" r="6,300 kg" />
+          <Row l="Gate to done" r={<Pill tone="ok">41 min</Pill>} />
+        </Card>
+        <Muted>The mill checks quality within 2 days. You will get a message when the order is paid.</Muted>
         <Grow />
-        <Btn to={p("home")}>Back online</Btn>
+        <Btn to={p("home")}>Back to my trips</Btn>
+      </Body>
+    </>
+  ),
+
+  paid: () => (
+    <>
+      <Header title="Payment confirmed" sub="OF-20371" back={p("trips")} />
+      <Body>
+        <div className="m-center" style={{ gap: 6, padding: "10px 0" }}>
+          <div className="m-success"><MI.wallet s={36} /></div>
+          <Big size={24}>Order paid & closed</Big>
+          <Pill tone="ok">Paid / Closed</Pill>
+        </div>
+        <Card>
+          <Row l="Order" r="OF-20371" />
+          <Row l="Mill" r="Anchor Mill A" />
+          <Row l="Delivered" r="Sun 18 Oct · 8,560 kg" />
+          <Row l="Paid to retailer" r="Thu 22 Oct" />
+        </Card>
+        <Muted>S. Kumar Traders confirmed the mill&apos;s payment. Nothing more to do on this trip.</Muted>
+        <Grow />
+        <Btn to={p("trips")}>Done</Btn>
       </Body>
     </>
   ),
@@ -199,58 +238,18 @@ export const driverScreens: Record<string, () => ReactNode> = {
     <>
       <Header title="My trips" right={<Bell />} />
       <Body>
-        <Chips><Chip on>Upcoming · 1</Chip><Chip>Completed</Chip></Chips>
-        <div className="m-list"><ListItem to={p("offer")} icon={<MI.truck />} title="OF-20431 · Anchor Mill B" sub="Tomorrow 07:00" right={<Pill tone="idle">Booked</Pill>} /></div>
-        <b>Completed</b>
+        <Chips><Chip on>Upcoming · 2</Chip><Chip>Done</Chip></Chips>
         <div className="m-list">
-          <ListItem to={p("complete")} icon={<MI.check />} title="OF-20418 · Anchor Mill A" sub="Today · 42 km" right="18,500" />
-          <ListItem to={p("complete")} icon={<MI.check />} title="OF-20405 · East Mill" sub="Today · 38 km" right="17,700" />
-          <ListItem to={p("complete")} icon={<MI.check />} title="OF-20377 · Anchor Mill A" sub="Yesterday · 45 km" right="19,100" />
-          <ListItem to={p("complete")} icon={<MI.check />} title="OF-20360 · Anchor Mill B" sub="11 Oct · 30 km" right="15,400" />
+          <ListItem to={p("trip")} icon={<MI.truck />} title="OF-20418 · Anchor Mill A" sub="Today · Nadu 8.2 t" right={<Pill tone="info">Now</Pill>} />
+          <ListItem icon={<MI.clock />} title="OF-20436 · Anchor Mill A" sub="After collection · Nadu 9.25 t" right={<Pill tone="idle">Waiting</Pill>} />
+        </div>
+        <b style={{ fontSize: 13 }}>Done</b>
+        <div className="m-list">
+          <ListItem to={p("paid")} icon={<MI.check />} title="OF-20371 · Anchor Mill A" sub="18 Oct · 8,560 kg" right={<Pill tone="ok">Paid</Pill>} />
+          <ListItem to={p("done")} icon={<MI.check />} title="OF-20391 · Anchor Mill A" sub="23 Oct · 8,770 kg" right={<Pill tone="warn">Delivered</Pill>} />
         </div>
       </Body>
       <T a="trips" />
-    </>
-  ),
-
-  earnings: () => (
-    <>
-      <Header title="Earnings" right={<Bell />} />
-      <Body>
-        <Card tone="app"><Lbl>This week</Lbl><Big size={30}>LKR 142,600</Big><Muted>9 trips · 362 km</Muted></Card>
-        <Card>
-          <Lbl>Per day (LKR thousand)</Lbl>
-          <div className="m-days">
-            {[["M", 34], ["T", 19], ["W", 38], ["T", 15], ["F", 0], ["S", 0], ["S", 0]].map(([d, v], i) => (
-              <div key={i} className={i > 3 ? "dim" : ""}><span>{v || ""}</span><i style={{ height: `${Math.max(4, ((v as number) / 40) * 80)}%` }} />{d}</div>
-            ))}
-          </div>
-        </Card>
-        <b>Payouts</b>
-        <div className="m-list">
-          <ListItem icon={<MI.wallet />} title="Payout to BOC ****2290" sub="Mon 13 Oct" right={<>36,200<br /><Pill tone="ok">Paid</Pill></>} />
-          <ListItem icon={<MI.wallet />} title="Payout to BOC ****2290" sub="Sun 12 Oct" right={<>34,800<br /><Pill tone="ok">Paid</Pill></>} />
-        </div>
-      </Body>
-      <T a="earnings" />
-    </>
-  ),
-
-  vehicle: () => (
-    <>
-      <Header title="Vehicle & documents" back={p("profile")} />
-      <Body>
-        <Card tone="soft"><div style={{ display: "flex", gap: 10, alignItems: "center" }}><span className="m-li-ic"><MI.truck /></span><div><b>LB-4521</b><br /><Muted>6 wheel lorry · 10,000 kg</Muted></div></div></Card>
-        <div className="m-list">
-          <ListItem icon={<MI.doc />} title="Driving licence" sub="Expires 2029" right={<Pill tone="ok">Valid</Pill>} />
-          <ListItem icon={<MI.doc />} title="Revenue licence" sub="Expires 30 Oct 2026" right={<Pill tone="warn">17 days</Pill>} />
-          <ListItem icon={<MI.doc />} title="Insurance" sub="Expires Mar 2027" right={<Pill tone="ok">Valid</Pill>} />
-          <ListItem icon={<MI.doc />} title="Emission test" sub="Expired 2 Oct" right={<Pill tone="bad">Expired</Pill>} />
-        </div>
-        <Card tone="bad"><Muted>Expired documents stop new job offers. Upload the new emission certificate.</Muted></Card>
-        <Grow />
-        <Btn>Upload document</Btn>
-      </Body>
     </>
   ),
 
@@ -258,10 +257,12 @@ export const driverScreens: Record<string, () => ReactNode> = {
     <>
       <Header title="Notifications" back={p("home")} />
       <Body pad={false}>
-        <ListItem to={p("offer")} icon={<MI.bolt />} title="New job offer · LKR 18,500" sub="Akkaraipattu → Anchor Mill A" />
-        <ListItem to={p("earnings")} icon={<MI.wallet />} title="Payout sent · LKR 36,200" sub="BOC ****2290" />
-        <ListItem to={p("vehicle")} icon={<MI.doc />} title="Revenue licence expires soon" sub="17 days left" />
-        <ListItem to={p("trips")} icon={<MI.clock />} title="Tomorrow: pickup at 07:00" sub="OF-20431 · Anchor Mill B" />
+        <div style={{ padding: "0 16px 6px" }}><Muted>Today</Muted></div>
+        <ListItem to={p("trip")} icon={<MI.truck />} title="New trip from S. Kumar Traders" sub="OF-20418 · Nadu 8.2 t · deliver 12:40" />
+        <ListItem to={p("pass")} icon={<MI.scan />} title="Gate 1 · slot 13:00" sub="Your QR pass is ready" />
+        <div style={{ padding: "12px 16px 6px" }}><Muted>Earlier</Muted></div>
+        <ListItem to={p("paid")} icon={<MI.wallet />} title="OF-20371 is paid" sub="Order closed · Thu 22 Oct" />
+        <ListItem to={p("done")} icon={<MI.check />} title="Delivery completed · OF-20391" sub="Net 8,770 kg" />
       </Body>
     </>
   ),
@@ -272,15 +273,16 @@ export const driverScreens: Record<string, () => ReactNode> = {
       <Body>
         <Card tone="soft">
           <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-            <Avatar>NP</Avatar><div style={{ flex: 1 }}><b>Nimal Perera</b><br /><Muted>★ 4.8 · 312 trips</Muted></div><Pill tone="ok">Verified</Pill>
+            <Avatar>NP</Avatar>
+            <div style={{ flex: 1 }}><b>Nimal Perera</b><br /><Muted>Driver code DR-AMP-0221</Muted></div>
           </div>
-          <Spacer h={8} /><Row l="Driver code" r="DR-AMP-1102" /><Row l="Owner" r="Self" />
+          <Spacer h={8} /><Row l="Works for" r="S. Kumar Traders" /><Row l="Lorry" r="LB-4521 · 10 t" />
         </Card>
         <div className="m-list">
-          <ListItem to={p("vehicle")} icon={<MI.truck />} title="Vehicle & documents" sub="1 needs attention" right="›" />
           <ListItem to={p("language")} icon={<MI.globe />} title="Language" sub="සිංහල" right="›" />
-          <ListItem to={p("notifications")} icon={<MI.bell />} title="Notifications" right="›" />
-          <ListItem icon={<MI.help />} title="Help & SOS" sub="24/7 support line" right="›" />
+          <ListItem icon={<MI.pin />} title="Location sharing" sub="On during trips only" right={<span className="m-switch" />} />
+          <ListItem icon={<MI.phone />} title="Call my retailer" sub="071 555 2380" right="›" />
+          <ListItem icon={<MI.help />} title="Help & OryzaFlow support" right="›" />
           <ListItem to={p("splash")} icon={<MI.out />} title="Sign out" />
         </div>
       </Body>

@@ -11,7 +11,7 @@
   --text-3: #7b8e85;
   --brand: #0e9a6b;
   --gold: #d99a0b;
-  --c-dealer: #0e9a6b; --c-dealer-soft: #e3f5ee;
+  --c-retailer: #0e9a6b; --c-retailer-soft: #e3f5ee;
   --c-driver: #2a78d6; --c-driver-soft: #e5effb;
   --c-worker: #e2552f; --c-worker-soft: #fdebe5;
   --shadow: 0 24px 60px -30px rgba(15, 29, 23, 0.35);
@@ -32,7 +32,7 @@
   --text-3: #74897f;
   --brand: #22c58b;
   --gold: #f4b740;
-  --c-dealer: #22c58b; --c-dealer-soft: rgba(34,197,139,.14);
+  --c-retailer: #22c58b; --c-retailer-soft: rgba(34,197,139,.14);
   --c-driver: #4ca3f0; --c-driver-soft: rgba(76,163,240,.14);
   --c-worker: #ff7a59; --c-worker-soft: rgba(255,122,89,.14);
   --shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.8);
@@ -90,8 +90,8 @@ code { font-family: var(--mono); font-size: .88em; padding: 2px 6px; border-radi
 .btn-dark { background: var(--text); color: var(--bg); border-color: var(--text); }
 .chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: var(--surface); border: 1px solid var(--line); color: var(--text-2); }
 .list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.list li { display: flex; gap: 10px; color: var(--text-2); font-size: 14.5px; }
-.list li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent, var(--brand)); margin-top: 9px; flex: none; }
+.list li { display: block; position: relative; padding-left: 16px; color: var(--text-2); font-size: 14.5px; }
+.list li::before { content: ""; position: absolute; left: 0; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent, var(--brand)); }
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -103,7 +103,7 @@ pre { margin: 0; padding: 18px 20px; border-radius: 14px; background: #0c1914; c
 /* ---------- Home hero ---------- */
 .hero { padding: 72px 0 40px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; }
 .hero h1 { font-family: var(--font-display); font-size: clamp(38px, 5.4vw, 66px); font-weight: 800; margin: 18px 0; }
-.hero h1 span { background: linear-gradient(100deg, var(--c-dealer), var(--c-driver) 55%, var(--c-worker)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero h1 span { background: linear-gradient(100deg, var(--c-retailer), var(--c-driver) 55%, var(--c-worker)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero-phones { position: relative; height: 520px; }
 .hero-phones .thumb { position: absolute; }
 .hero-phones .thumb:nth-child(1) { left: 0; top: 50px; transform: rotate(-6deg); }

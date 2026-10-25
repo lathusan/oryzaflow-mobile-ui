@@ -6,7 +6,7 @@ import { themeBoot } from "@/lib/theme";
 
 export const metadata: Metadata = {
   title: "OryzaFlow · Mobile UI/UX",
-  description: "Sample UI/UX design and developer guide for the OryzaFlow Dealer, Driver and Mill Worker mobile apps.",
+  description: "Sample UI/UX design and developer guide for the OryzaFlow Retailer, Driver and Mill Worker mobile apps (F1).",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -26,9 +26,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main>{children}</main>
         <footer className="footer">
           <div className="wrap footer-in">
-            <span><b style={{ color: "var(--text)" }}>OryzaFlow</b> · Mobile UI/UX sample design · v0.1 · Oct 2026</span>
+            <span><b style={{ color: "var(--text)" }}>OryzaFlow</b> · Mobile UI/UX sample design · v0.2 (F1) · Oct 2026</span>
             <span>
-              <Link href="/dealer/">Dealer</Link> · <Link href="/driver/">Driver</Link> · <Link href="/worker/">Mill Worker</Link> · <Link href="/developer-guide/">Developer guide</Link>
+              <Link href="/retailer/">Retailer</Link> · <Link href="/driver/">Driver</Link> · <Link href="/worker/">Mill Worker</Link> · <Link href="/developer-guide/">Developer guide</Link>
             </span>
           </div>
         </footer>

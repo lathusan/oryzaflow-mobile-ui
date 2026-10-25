@@ -6,25 +6,25 @@ import { Phone } from "@/components/kit";
 
 export default function Home() {
   const total = appList.reduce((s, a) => s + a.screens.length, 0);
-  const heroScreens: [number, string][] = [[0, "home"], [1, "trip"], [2, "compare"]];
+  const heroScreens: [number, string][] = [[0, "home"], [1, "pass"], [2, "valid"]];
 
   return (
     <>
       <section className="wrap hero">
         <div>
-          <span className="chip">● Sample UI/UX design · v0.1</span>
+          <span className="chip">● Sample UI/UX design · v0.2 · Phase 1 (F1)</span>
           <h1>Three mobile apps, <span>one paddy flow.</span></h1>
           <p className="lead">
             This site is the visual design for the OryzaFlow mobile apps. Use it <b>instead of slides</b> to explain the apps to the team, and
             <b> as the developer guide</b> to build them. Every screen has a clickable phone mock-up plus notes: purpose, fields, actions, API and edge cases.
           </p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 26 }}>
-            <Link href="/dealer/" className="btn btn-dark">Start with the Dealer app →</Link>
+            <Link href="/retailer/" className="btn btn-dark">Start with the Retailer app →</Link>
             <Link href="/developer-guide/" className="btn">Developer guide</Link>
           </div>
           <div className="notice">
             <span>⚠</span>
-            <span><b>Sample design, not final.</b> Names, numbers, prices and mills are made up to show the idea. Layouts will change after user testing with dealers, drivers and mill workers.</span>
+            <span><b>Sample design, not final.</b> Names, numbers, prices and mills are made up to show the idea. Layouts will change after user testing with retailers, drivers and mill workers.</span>
           </div>
         </div>
         <div className="hero-phones">
@@ -40,7 +40,7 @@ export default function Home() {
         <div className="wrap">
           <div className="eyebrow">The apps</div>
           <h2 className="h2">One app per user, one colour per app</h2>
-          <p className="lead">All three apps share one backend, one design language and one booking ID. Each has its own colour so users, screenshots and support tickets are never mixed up.</p>
+          <p className="lead">Based on the F1 flow chart. All three apps share one backend, one design language and one order ID. The mill owner uses the web dashboard. Each has its own colour so users, screenshots and support tickets are never mixed up.</p>
           <div className="grid g3" style={{ marginTop: 28 }}>
             {appList.map((a) => (
               <Link key={a.key} href={`/${a.key}/`} className="card app-card" style={{ "--accent": `var(--c-${a.key})` } as CSSProperties}>
@@ -59,17 +59,19 @@ export default function Home() {
       <section className="section">
         <div className="wrap">
           <div className="eyebrow">How one delivery moves</div>
-          <h2 className="h2">The same booking, seen by three people</h2>
+          <h2 className="h2">The same order, seen by three people</h2>
           <div className="table-wrap" style={{ marginTop: 22 }}>
             <table>
-              <thead><tr><th>Step</th><th style={{ color: "var(--c-dealer)" }}>Dealer app</th><th style={{ color: "var(--c-driver)" }}>Driver app</th><th style={{ color: "var(--c-worker)" }}>Mill Worker app</th></tr></thead>
+              <thead><tr><th>Step</th><th style={{ color: "var(--c-retailer)" }}>Retailer app</th><th style={{ color: "var(--c-driver)" }}>Driver app</th><th style={{ color: "var(--c-worker)" }}>Mill Worker app</th></tr></thead>
               <tbody>
-                <tr><td>1. Book</td><td>Picks mill, slot, lorry, crew</td><td>Receives job offer, accepts</td><td>Sees lorry in gate queue</td></tr>
-                <tr><td>2. Load</td><td>Confirms IoT readings</td><td>Loading checklist + photo proof</td><td>–</td></tr>
-                <tr><td>3. Travel</td><td>Live tracking, payment blocked</td><td>Navigation + driving score</td><td>ETA updates in queue</td></tr>
-                <tr><td>4. Arrive</td><td>Notified</td><td>Shows QR at gate</td><td>Scans QR, checks in lorry</td></tr>
-                <tr><td>5. Receive</td><td>Sees sent vs received</td><td>Trip complete, fare earned</td><td>Measures, compares, confirms</td></tr>
-                <tr><td>6. Pay</td><td>Payment released + receipt</td><td>Payout</td><td>Next lorry</td></tr>
+                <tr><td>1. Order</td><td>Books on the price board (mill hidden), or a mill request / own offer is accepted; pays deposit</td><td>–</td><td>–</td></tr>
+                <tr><td>2. Collect</td><td>48 h to collect from farmers, then assigns lorry &amp; driver</td><td>Trip received: retailer, pickup, tons, mill, time</td><td>–</td></tr>
+                <tr><td>3. Load</td><td>Sees Loaded, gate number</td><td>Confirms load → gate number + QR pass</td><td>Lorry appears in gate queue</td></tr>
+                <tr><td>4. Travel</td><td>Live tracking</td><td>Drives with location sharing</td><td>ETA in queue</td></tr>
+                <tr><td>5. Gate</td><td>Notified</td><td>Shows QR</td><td>Scans pass: valid / not for this mill / used</td></tr>
+                <tr><td>6. Unload</td><td>Sees net weight</td><td>Delivery completed + net weight</td><td>Gross → unload (&lt; 1 h) → tare → net</td></tr>
+                <tr><td>7. Quality</td><td>Sees results</td><td>–</td><td>Moisture, foreign matter, broken grain within 2 days</td></tr>
+                <tr><td>8. Pay</td><td>Accepts settlement, confirms day-3 payment</td><td>Payment confirmed</td><td>–</td></tr>
               </tbody>
             </table>
           </div>

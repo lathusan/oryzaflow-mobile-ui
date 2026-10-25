@@ -1,26 +1,29 @@
 import Link from "next/link";
-import { appList } from "@/lib/apps";
+import { appList, orderStatuses } from "@/lib/apps";
 
 export const metadata = { title: "Developer guide · OryzaFlow Mobile UI" };
 
 const endpoints = [
   ["Auth", "POST /auth/otp/request · POST /auth/otp/verify · POST /auth/worker", "All"],
-  ["Profile & KYC", "GET /users/me · POST /kyc · GET /kyc/status · POST /drivers/register", "Dealer, Driver"],
-  ["Demand", "GET /demand · GET /mills/:id · GET /mills/:id/slots", "Dealer"],
-  ["Booking", "POST /bookings · GET /bookings · GET /bookings/:id · POST /bookings/:id/dispatch", "Dealer"],
-  ["Matching", "GET /lorries/match · GET /crews/match · WS /offers · POST /trips/:id/accept", "Dealer, Driver"],
-  ["Trip", "PATCH /trips/:id/status · POST /trips/:id/photos · GET /trips/:id/qr · WS /tracking/:bookingId", "Driver, Dealer"],
-  ["IoT", "GET /iot/readings?booking= · WS /iot/devices/:id", "Dealer, Worker"],
-  ["Gate", "GET /gate/queue · POST /gate/checkin · POST /bookings/:id/received · GET /bookings/:id/compare · POST /bookings/:id/confirm", "Worker"],
+  ["Profile & KYC", "GET /users/me · POST /retailers/register · GET /kyc/status · GET /drivers/invite/:token · POST /drivers/me", "Retailer, Driver"],
+  ["Price board (Way A)", "GET /price-board?variety= (price + loads left, no mill name)", "Retailer"],
+  ["Orders", "POST /orders · GET /orders · GET /orders/:id · POST /orders/:id/deposit", "Retailer"],
+  ["Stock posts (Way B)", "POST /stock-posts · GET /stock-posts/mine · PATCH /stock-posts/:id", "Retailer"],
+  ["Offers & requests (Way C)", "POST /offers · GET /offers?direction= · POST /offers/:id/accept · /counter · /reject", "Retailer"],
+  ["Collection & fleet", "PATCH /orders/:id/collection · POST /orders/:id/assign · GET /fleet · POST /lorries · POST /drivers/invite", "Retailer"],
+  ["Trips", "GET /trips · GET /trips/:id · POST /trips/:id/loaded → gate + QR · GET /trips/:id/pass", "Driver"],
+  ["Tracking", "POST /tracking (driver, every 30–60 s) · WS /tracking/:orderId (retailer, mill)", "Driver, Retailer"],
+  ["Gate", "GET /gate/queue · POST /gate/scan → valid | wrong_mill | used | not_issued | expired · POST /orders/:id/arrival · POST /orders/:id/reject", "Worker"],
+  ["Weighbridge & QC", "POST /orders/:id/weights { gross | tare } · GET /qc/queue · POST /orders/:id/qc", "Worker"],
+  ["Settlement & money", "GET /orders/:id/settlement · POST /orders/:id/settlement/accept · GET /payments · POST /payments/:id/confirm · GET /reports/supply", "Retailer"],
   ["Shifts", "POST /shifts/start · POST /shifts/end · GET /shifts/active", "Worker"],
-  ["Money", "GET /payments · GET /payments/:id · GET /earnings", "Dealer, Driver"],
   ["Support", "POST /disputes · GET /notifications", "All"],
 ];
 
-const statuses = [
-  ["Booking", "draft → booked → loading → dispatched → at_gate → unloading → received → paid", "disputed, cancelled"],
-  ["Payment", "blocked → awaiting_approval → released", "disputed, refunded"],
-  ["Trip (driver)", "offered → accepted → at_pickup → loaded → on_route → at_mill → completed", "rejected, expired"],
+const otherStatuses = [
+  ["Offer / request", "sent → countered → accepted", "rejected, expired (12 h)"],
+  ["Stock post", "open → paused → closed", "expired (7 days)"],
+  ["Gate scan result", "valid", "wrong_mill, used, not_issued, expired"],
   ["Shift (worker)", "not_started → on_duty → on_break → ended", "–"],
 ];
 
@@ -30,7 +33,7 @@ export default function DeveloperGuide() {
       <section className="wrap app-hero">
         <div className="eyebrow">Developer guide</div>
         <h1>How to build the <em style={{ color: "var(--brand)" }}>three apps</em></h1>
-        <p className="lead">A starting point for the mobile team. It follows the stack in the OryzaFlow Project Proposal. Treat the API names as suggestions to agree with the backend team.</p>
+        <p className="lead">A starting point for the mobile team, updated to the F1 flow chart and SRS (Phase 1: manual to system). It follows the stack in the OryzaFlow Project Proposal. Treat the API names as suggestions to agree with the backend team.</p>
       </section>
 
       <section className="wrap grid" style={{ gap: 28 }}>
@@ -50,14 +53,15 @@ export default function DeveloperGuide() {
 │  │  └─ widgets/      # Card, PrimaryButton, StatusPill, Stepper, MapView ...
 │  ├─ features/
 │  │  ├─ auth/         # splash, language, login, otp
-│  │  ├─ dealer/       # home, booking flow, tracking, payments
-│  │  ├─ driver/       # offers, trip, photos, gate qr, earnings
-│  │  └─ worker/       # shift, queue, scan, measure, compare, confirm
-│  ├─ main_dealer.dart # flavour entry points
+│  │  ├─ retailer/     # price board, book + deposit, stock posts, offers,
+│  │  │                # collection, assign driver, tracking, settlement, payments
+│  │  ├─ driver/       # invite, trip, confirm load, gate pass + QR, delivered
+│  │  └─ worker/       # shift, gate queue, scan, weighbridge, unloading, QC
+│  ├─ main_retailer.dart # flavour entry points
 │  ├─ main_driver.dart
 │  └─ main_worker.dart
 ├─ assets/i18n/ta.json · si.json · en.json
-└─ android/app/src/{dealer,driver,worker}/   # icons + app names`}</pre>
+└─ android/app/src/{retailer,driver,worker}/   # icons + app names`}</pre>
         </div>
 
         <div className="grid g3">
@@ -87,11 +91,17 @@ export default function DeveloperGuide() {
         </div>
 
         <div>
-          <h3 style={{ fontFamily: "var(--font-display)", fontSize: 22, marginBottom: 12 }}>Status values (keep identical across apps and backend)</h3>
+          <h3 style={{ fontFamily: "var(--font-display)", fontSize: 22, marginBottom: 12 }}>Order status (same in the three apps, the mill dashboard and the backend)</h3>
           <div className="table-wrap">
             <table>
+              <thead><tr><th>#</th><th>Status</th><th>Meaning</th></tr></thead>
+              <tbody>{orderStatuses.map(([n, m], i) => <tr key={n}><td>{i < 13 ? i + 1 : "exit"}</td><td style={{ fontFamily: "var(--mono)", fontSize: 12.5, fontWeight: 700 }}>{n}</td><td>{m}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <div className="table-wrap" style={{ marginTop: 16 }}>
+            <table>
               <thead><tr><th>Object</th><th>Normal path</th><th>Side states</th></tr></thead>
-              <tbody>{statuses.map(([o, n, s]) => <tr key={o}><td><b>{o}</b></td><td style={{ fontFamily: "var(--mono)", fontSize: 12.5 }}>{n}</td><td style={{ fontFamily: "var(--mono)", fontSize: 12.5 }}>{s}</td></tr>)}</tbody>
+              <tbody>{otherStatuses.map(([o, n, x]) => <tr key={o}><td><b>{o}</b></td><td style={{ fontFamily: "var(--mono)", fontSize: 12.5 }}>{n}</td><td style={{ fontFamily: "var(--mono)", fontSize: 12.5 }}>{x}</td></tr>)}</tbody>
             </table>
           </div>
         </div>
@@ -100,21 +110,22 @@ export default function DeveloperGuide() {
           <div className="card pad">
             <h3 style={{ fontSize: 18, marginBottom: 10 }}>Conventions</h3>
             <ul className="list">
-              <li>Every record carries the <b>booking ID</b> and the acting user&apos;s <b>unique user code</b>.</li>
+              <li>Every record carries the <b>order ID</b> (e.g. OF-20418) and the acting user&apos;s <b>unique user code</b>.</li>
               <li>All strings in <code>ta.json</code>, <code>si.json</code>, <code>en.json</code>; numbers and money formatted by locale.</li>
               <li>Status pills use the shared status colours with a text label.</li>
               <li>Main action at the bottom; back always top-left; maximum one primary button per screen.</li>
-              <li>Show <code>LKR</code>, <code>kg</code> and <code>%</code> units everywhere; never bare numbers.</li>
+              <li>Show <code>LKR</code>, <code>kg</code>, <code>t</code> and <code>%</code> units everywhere; never bare numbers.</li>
+              <li>Retailers never see a mill name on the price board; it appears after the deposit is verified.</li>
             </ul>
           </div>
           <div className="card pad">
             <h3 style={{ fontSize: 18, marginBottom: 10 }}>Offline & field use</h3>
             <ul className="list">
-              <li>Cache last demand, bookings and queue; show &ldquo;last updated&rdquo; time.</li>
-              <li>Queue writes (readings, photos, status) locally and sync with retry; idempotent request IDs.</li>
+              <li>Cache the price board, orders, trips and gate queue; show &ldquo;last updated&rdquo; time.</li>
+              <li>Queue writes (load confirmation, weights, QC, photos) locally and sync with retry; idempotent request IDs.</li>
               <li>Photos compressed before upload; upload in background.</li>
-              <li>SMS fallback for key alerts (offer, arrival, payment).</li>
-              <li>Location + driving behaviour need driver consent (data protection).</li>
+              <li>SMS fallback for key alerts (mill request, trip, gate pass link, payment); drivers without a smartphone use SMS only.</li>
+              <li>Driver location is shared only during a trip, with consent (Sri Lanka PDPA 2022).</li>
             </ul>
           </div>
         </div>
@@ -122,7 +133,7 @@ export default function DeveloperGuide() {
         <div className="card pad">
           <h3 style={{ fontSize: 18, marginBottom: 10 }}>Build order (MVP)</h3>
           <div className="flow" style={{ marginTop: 0 }}>
-            {["Auth + i18n + theme", "Dealer: demand & booking", "Driver: offers & trip", "Worker: queue & receive", "IoT readings", "Payments", "Offline sync", "Notifications"].map((s, i, arr) => (
+            {["Auth + i18n + theme", "Retailer: price board, book, deposit", "Retailer: stock posts & offers", "Driver: trip, load, QR", "Worker: scan, weighbridge, QC", "Settlement & payments", "Offline sync + SMS", "Notifications"].map((s, i, arr) => (
               <span key={s} style={{ display: "contents" }}><span><b style={{ color: "var(--brand)" }}>{i + 1}</b>{s}</span>{i < arr.length - 1 && <i style={{ color: "var(--brand)", fontStyle: "normal", fontWeight: 800 }}>→</i>}</span>
             ))}
           </div>

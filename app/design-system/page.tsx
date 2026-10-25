@@ -5,11 +5,11 @@ import { Btn, Chip, Pill } from "@/components/kit";
 export const metadata = { title: "Design system · OryzaFlow Mobile UI" };
 
 const status = [
-  { n: "OK / Received / Paid", c: "#0b7a55", bg: "#e3f5ee", tone: "ok" },
-  { n: "Warning / Late / Loading", c: "#9a6400", bg: "#fff3dc", tone: "warn" },
-  { n: "Problem / Disputed / Expired", c: "#c2341f", bg: "#fde8e7", tone: "bad" },
-  { n: "Info / On route / Blocked", c: "#1d5fae", bg: "#e5effb", tone: "info" },
-  { n: "Neutral / Booked / Off", c: "#5f7068", bg: "#eef2f0", tone: "idle" },
+  { n: "Done / Paid / Closed / Valid", c: "#0b7a55", bg: "#e3f5ee", tone: "ok" },
+  { n: "Action / In collection / Unloading / Due", c: "#9a6400", bg: "#fff3dc", tone: "warn" },
+  { n: "Problem / Disputed / Rejected / Overdue", c: "#c2341f", bg: "#fde8e7", tone: "bad" },
+  { n: "Info / In transit / Payment recorded", c: "#1d5fae", bg: "#e5effb", tone: "info" },
+  { n: "Neutral / Booked / Expired / Off", c: "#5f7068", bg: "#eef2f0", tone: "idle" },
 ] as const;
 
 export default function DesignSystem() {
@@ -50,7 +50,7 @@ export default function DesignSystem() {
 
         <h3 className="group-h" style={{ fontFamily: "var(--font-display)", fontSize: 22 }}>Typography</h3>
         <div className="card pad">
-          <div className="type-row"><span style={{ fontFamily: "var(--font-display)", fontSize: 30, fontWeight: 800 }}>LKR 1,141,560</span><code>Display · Bricolage Grotesque 800 · numbers & titles</code></div>
+          <div className="type-row"><span style={{ fontFamily: "var(--font-display)", fontSize: 30, fontWeight: 800 }}>LKR 1,112,263</span><code>Display · Bricolage Grotesque 800 · numbers & titles</code></div>
           <div className="type-row"><span style={{ fontFamily: "var(--font-display)", fontSize: 21, fontWeight: 800 }}>Screen title</span><code>Title · 21 / 800</code></div>
           <div className="type-row"><span style={{ fontSize: 14.5, fontWeight: 700 }}>Body bold – list titles, buttons</span><code>Plus Jakarta Sans 14.5 / 700</code></div>
           <div className="type-row"><span style={{ fontSize: 13.5 }}>Body – descriptions and values</span><code>13.5 / 500</code></div>
@@ -68,7 +68,7 @@ export default function DesignSystem() {
                 <div style={{ width: 120 }}><Btn kind="ghost">Soft</Btn></div>
                 <div style={{ width: 110 }}><Btn kind="line">Line</Btn></div>
                 <Chip on>Selected</Chip><Chip>Chip</Chip>
-                <Pill>App pill</Pill><Pill tone="ok">Received</Pill>
+                <Pill>App pill</Pill><Pill tone="ok">Paid</Pill>
               </div>
             </div>
           ))}
@@ -80,7 +80,7 @@ export default function DesignSystem() {
               <li>Primary button height 50, always full width at the bottom</li>
               <li>Minimum touch target 48 dp; icons 18 dp</li>
               <li>Mobile app UI stays light (outdoor sunlight); this website has a dark mode</li>
-              <li>Money always as <code>LKR 1,141,560</code>; weight as <code>9,060 kg</code>; moisture as <code>14.1%</code></li>
+              <li>Money always as <code>LKR 1,112,263</code>; weight as <code>8,770 kg</code>; tons as <code>8.2 t</code>; moisture as <code>14.3%</code></li>
             </ul>
           </div>
         </div>

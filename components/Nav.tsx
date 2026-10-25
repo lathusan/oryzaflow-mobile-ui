@@ -9,7 +9,7 @@ import { THEME_KEY as KEY } from "@/lib/theme";
 
 const links = [
   { href: "/", label: "Overview" },
-  { href: "/dealer/", label: "Dealer", dot: "var(--c-dealer)" },
+  { href: "/retailer/", label: "Retailer", dot: "var(--c-retailer)" },
   { href: "/driver/", label: "Driver", dot: "var(--c-driver)" },
   { href: "/worker/", label: "Mill Worker", dot: "var(--c-worker)" },
   { href: "/design-system/", label: "Design system" },
