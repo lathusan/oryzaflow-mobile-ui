@@ -10,8 +10,8 @@ export function Splash({ appName, next, sub }: { appName: string; next: string; 
         <div style={{ opacity: 0.85, fontWeight: 700 }}>{appName}</div>
       </div>
       <div style={{ opacity: 0.7, fontSize: 12, maxWidth: 220 }}>{sub}</div>
-      <div style={{ marginTop: 40, width: 120, height: 4, borderRadius: 9, background: "rgba(255,255,255,.25)", overflow: "hidden" }}>
-        <div style={{ width: "60%", height: "100%", background: "#fff", borderRadius: 9 }} />
+      <div style={{ marginTop: 40, width: 120, height: 4, borderRadius: 9, background: "color-mix(in srgb, var(--app-on, #fff) 25%, transparent)", overflow: "hidden" }}>
+        <div style={{ width: "60%", height: "100%", background: "var(--app-on, #fff)", borderRadius: 9 }} />
       </div>
       <div style={{ position: "absolute", bottom: 26, fontSize: 11, opacity: 0.7 }}>Tap to continue</div>
     </a>

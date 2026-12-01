@@ -6,7 +6,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { AppDef } from "@/lib/apps";
 
 export function Phone({ app, children, time = "9:41" }: { app: AppDef; children: ReactNode; time?: string }) {
-  const style = { "--app": app.color, "--app-soft": app.soft, "--app-deep": app.deep } as CSSProperties;
+  const style = { "--app": app.color, "--app-soft": app.soft, "--app-deep": app.deep, "--app-on": app.on ?? "#fff", "--app-ink": app.ink ?? app.color } as CSSProperties;
   return (
     <div className="phone" style={style}>
       <div className="phone-screen">

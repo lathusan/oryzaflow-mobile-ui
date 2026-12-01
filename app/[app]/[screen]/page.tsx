@@ -27,7 +27,7 @@ export default async function ScreenPage({ params }: { params: Promise<{ app: st
   const Screen = registry[a.key][s.id];
   const prev = a.screens[idx - 1];
   const next = a.screens[idx + 1];
-  const accent = { "--accent": `var(--c-${a.key})` } as CSSProperties;
+  const accent = { "--accent": `var(--c-${a.key}-ink, var(--c-${a.key}))` } as CSSProperties;
 
   return (
     <div className="wrap" style={accent}>

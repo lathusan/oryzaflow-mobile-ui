@@ -1,7 +1,7 @@
 // App definitions + developer notes for every screen, following the OryzaFlow F1 flow chart.
 // Screen visuals live in components/screens/*. Keep ids in sync.
 
-export type AppKey = "retailer" | "driver" | "worker";
+export type AppKey = "farmer" | "retailer" | "driver" | "worker";
 
 export type ScreenNote = {
   id: string;
@@ -24,6 +24,8 @@ export type AppDef = {
   color: string; // primary
   soft: string;
   deep: string;
+  on?: string; // text colour on primary (default white)
+  ink?: string; // primary-coloured text on white (default primary)
   description: string;
   goals: string[];
   flow: string[];
@@ -52,7 +54,7 @@ export const orderStatuses = [
   ["Disputed", "Retailer disputed the settlement; with OryzaFlow Admin"],
 ] as const;
 
-const onboarding = (app: "retailer" | "driver"): ScreenNote[] => [
+const onboarding = (app: "farmer" | "retailer" | "driver"): ScreenNote[] => [
   {
     id: "splash", title: "Splash", group: "Onboarding",
     purpose: "Brand moment while the app loads settings, checks the saved session and pending offline data.",
@@ -99,6 +101,158 @@ const onboarding = (app: "retailer" | "driver"): ScreenNote[] => [
 ];
 
 export const apps: Record<AppKey, AppDef> = {
+  farmer: {
+    key: "farmer", name: "Farmer App", short: "Farmer", user: "Paddy farmers who grow and sell to retailers",
+    tagline: "Record your lands, crops and sprays, set your own price and sell to nearby retailers.",
+    color: "#ffed29", soft: "#fffbd1", deep: "#a16207", on: "#1c1917", ink: "#a16207",
+    description: "Farmers keep a simple record of their lands, what they plant each season and every pesticide or fertilizer they use. When paddy is ready they post it for sale with their own price per kg or per ton, and nearby retailers send offers. The farmer accepts one, the retailer collects and weighs the paddy, and the farmer sees every sale and payment on a dashboard. The spray record travels with the paddy, so retailers and mills know it is safe to buy. Planned after F1 (farmer records and traceability); designed now so the data matches the other apps.",
+    goals: ["One place for land, crop and spray records", "Set my own price per kg or per ton", "Sell to nearby retailers without a broker", "See sales, payments and income each season"],
+    flow: ["Register", "Add lands", "Plan crop", "Record sprays", "Post for sale", "Accept offer", "Pickup & weigh", "Get paid"],
+    groups: ["Onboarding", "Home", "My farm", "Sell", "Market & weather", "Account"],
+    screens: [
+      ...onboarding("farmer"),
+      {
+        id: "register", title: "Farmer registration", group: "Onboarding",
+        purpose: "Collect who the farmer is, where they farm and where to pay them.",
+        ui: ["Stepper: Personal → Location → Bank", "Name, NIC, photo", "Village, GN division, Agrarian Services Centre", "Farmer registration no. (optional)", "Home location (GPS pin)", "Bank or mobile wallet for payment"],
+        data: ["fullName, nic, photo", "village, gnDivision, district, agrarianCentre, farmerRegNo?", "location {lat,lng}", "bank, accountNo | walletNo"],
+        actions: ["Submit → Add first land"],
+        api: ["POST /farmers/register (multipart)"],
+        states: ["No bank account: cash or mobile wallet allowed", "Farmer registration no. checked later by Admin"],
+      },
+      {
+        id: "home", title: "Home – my farm today", group: "Home",
+        purpose: "The farmer's dashboard: crops growing now, next harvest, what is for sale and offers waiting.",
+        ui: ["Greeting + language chip", "Next harvest card (crop, land, days left, expected tons)", "Offers waiting badge", "Today's nearby buying price", "Quick actions: Add spray · Sell paddy · Add land", "Weather strip", "Bottom tabs"],
+        data: ["crops[] (active)", "listings[] (open)", "offersCount", "nearbyPrice", "weather"],
+        actions: ["Harvest card → Crop record", "Sell paddy → Post for sale", "Offers → Offer from retailer"],
+        api: ["GET /farmers/me/summary", "GET /market/nearby-prices", "GET /weather?lat=&lng="],
+        states: ["New farmer: no lands yet → Add land prompt", "Offline: cached data with last updated time"],
+      },
+      {
+        id: "lands", title: "My lands", group: "My farm",
+        purpose: "All the farmer's paddy lands with their size and what is growing.",
+        ui: ["Total area (acres)", "Land cards: name, area, owned/leased, water source, crop now", "Add land button"],
+        data: ["lands[] { id, name, areaAcres, tenure, water, soil, location, currentCrop }"],
+        actions: ["Tap → Crop record", "Add land → Add land"],
+        api: ["GET /lands"],
+      },
+      {
+        id: "land", title: "Add land", group: "My farm",
+        purpose: "Record a field: its size, where it is, whether it is owned or leased and how it gets water.",
+        ui: ["Land name", "Area with unit (acres / perches / hectares)", "Owned · Leased · Shared", "Water: tank / canal / rain-fed / well", "Soil type", "Pin or walk the boundary on the map"],
+        data: ["name, area, unit, tenure, water, soil, boundary[]"],
+        actions: ["Save → My lands"],
+        api: ["POST /lands"],
+        states: ["Area from map boundary can fill the area field", "160 perches = 1 acre; 2.47 acres = 1 hectare"],
+      },
+      {
+        id: "crops", title: "Crops each season", group: "My farm",
+        purpose: "What is planted on each land and how many times a year (Maha, Yala, or both).",
+        ui: ["Seasons per year: 1 · 2 · 3", "Season tabs: Maha 2026/27 · Yala 2027", "Per land: variety, planted date, harvest date, expected tons", "Plan next season button"],
+        data: ["seasonsPerYear", "plantings[] { landId, season, crop, variety, planted, expectedHarvest, expectedT }"],
+        actions: ["Tap planting → Crop record", "Plan next season → planting form"],
+        api: ["GET /plantings?season=", "POST /plantings"],
+      },
+      {
+        id: "crop", title: "Crop record", group: "My farm",
+        purpose: "One planting from seed to harvest: variety, seed, growth stage, sprays and expected yield.",
+        ui: ["Crop: Paddy → variety (Samba, Nadu, Keeri Samba, Basmati, Suwandel, Red …)", "Seed source and amount", "Growth timeline: planted → tillering → flowering → harvest", "Spray & fertilizer list for this crop", "Expected yield", "Record harvest button"],
+        data: ["planting { variety, seedSource, seedKg, planted, stage, expectedT, actualT? }"],
+        actions: ["Add spray → Add spray record", "Record harvest → Post for sale (pre-filled)"],
+        api: ["GET /plantings/:id", "PATCH /plantings/:id"],
+        states: ["Harvest blocked while a spray waiting period is still running"],
+      },
+      {
+        id: "sprays", title: "Pesticide & fertilizer log", group: "My farm",
+        purpose: "Every pesticide, weedicide and fertilizer used, with dates and the safe waiting time before harvest.",
+        ui: ["Filter: All · Pesticide · Weedicide · Fertilizer", "Records: product, active ingredient, dose, land, date", "Waiting period badge: safe from date", "Add record button"],
+        data: ["inputs[] { type, product, activeIngredient, dose, unit, landId, plantingId, date, phiDays, safeFrom }"],
+        actions: ["Add record → Add spray record"],
+        api: ["GET /inputs?planting="],
+        states: ["Waiting period still running: amber badge until the safe date"],
+      },
+      {
+        id: "spray", title: "Add spray record", group: "My farm",
+        purpose: "Record one application quickly in the field, with a photo of the label.",
+        ui: ["Type chips: Pesticide · Weedicide · Fungicide · Fertilizer", "Product name + active ingredient (from list or label photo)", "Dose per acre", "Land and crop", "Date", "Waiting period before harvest (days, from label)", "Label photo"],
+        data: ["type, product, activeIngredient, dose, landId, date, phiDays, labelPhoto"],
+        actions: ["Save → Pesticide & fertilizer log"],
+        api: ["POST /inputs (multipart)"],
+        states: ["Product on the banned list: blocked with message", "No signal: saved on phone and sent later"],
+      },
+      {
+        id: "sell", title: "Post paddy for sale", group: "Sell",
+        purpose: "Tell nearby retailers what you have, at the price you choose, per kg or per ton.",
+        ui: ["Variety + wet/dry", "Quantity (kg or tons)", "Your price: per kg · per ton toggle, with the other shown", "Ready for pickup date", "Pickup location (land or home pin)", "Spray record attached (last spray, safe date)", "Nearby buying price for reference", "Post button"],
+        data: ["variety, ptype, quantity, unit, price, priceUnit (kg|t), readyDate, pickup {lat,lng}, inputsSummary"],
+        actions: ["Post → My listings"],
+        api: ["POST /farm-listings"],
+        states: ["Spray waiting period not over: cannot post until the safe date", "Price far above nearby prices: gentle warning, still allowed"],
+      },
+      {
+        id: "listings", title: "My listings", group: "Sell",
+        purpose: "Paddy you are selling and the offers retailers have sent.",
+        ui: ["Tabs: Open · Sold · Closed", "Listing cards: variety, tons, your price, views, offers count", "Offers listed under each listing"],
+        data: ["listings[] { id, status, offers[] }"],
+        actions: ["Tap offer → Offer from retailer", "Edit price / pause listing"],
+        api: ["GET /farm-listings/mine"],
+      },
+      {
+        id: "offer", title: "Offer from retailer", group: "Sell",
+        purpose: "A retailer wants your paddy. Compare it with your price, then accept, counter or reject.",
+        ui: ["Retailer name, town, distance, rating", "Their price vs your price (per kg and per ton)", "Tons and pickup date", "Estimated amount", "Accept · Counter · Reject"],
+        data: ["offer { retailerId, price, tonnes, pickupDate }"],
+        actions: ["Accept → Sale (status Agreed)", "Counter → price sheet", "Reject → My listings"],
+        api: ["POST /farm-offers/:id/accept · /counter · /reject"],
+        states: ["Offer expires in 24 h"],
+      },
+      {
+        id: "sale", title: "Sale & pickup", group: "Sell",
+        purpose: "Track one sale: retailer pickup, weight and moisture at pickup, amount and payment.",
+        ui: ["Timeline: Agreed → Picked up → Weighed → Paid", "Retailer + pickup time", "Weight and moisture at pickup", "Amount = kg × price", "Payment method and status", "Confirm payment received"],
+        data: ["sale { retailerId, pickedAt, kg, moisture, price, amount, payment }"],
+        actions: ["Confirm received → status Paid", "Problem → raise issue"],
+        api: ["GET /farm-sales/:id", "POST /farm-sales/:id/confirm-payment"],
+        states: ["Weight differs from listing: farmer must accept the new weight"],
+      },
+      {
+        id: "earnings", title: "Sales dashboard", group: "Sell",
+        purpose: "Income per season: tons sold, average price, who bought and what is still unpaid.",
+        ui: ["Season switch", "Total income + tons sold", "Average price per kg", "Bar per month", "Buyers list", "Unpaid amount"],
+        api: ["GET /farm-sales/summary?season="],
+        actions: ["Tap sale → Sale & pickup", "Download season report (PDF)"],
+      },
+      {
+        id: "prices", title: "Market prices", group: "Market & weather",
+        purpose: "What retailers nearby are paying today, per variety, to help set a fair price.",
+        ui: ["Variety tabs", "Nearby retailer prices (range per kg and per ton)", "Trend last 4 weeks", "Note: prices from offers in your district"],
+        api: ["GET /market/nearby-prices?variety="],
+        actions: ["Sell at this price → Post for sale"],
+      },
+      {
+        id: "weather", title: "Weather & farm alerts", group: "Market & weather",
+        purpose: "Rain and wind for the next days, plus reminders: spray waiting periods, harvest window, fertilizer timing.",
+        ui: ["5-day forecast", "Do not spray today (rain/wind) banner", "Reminders list", "Pest alerts in the area (from extension officers)"],
+        api: ["GET /weather?lat=&lng=", "GET /alerts?district="],
+        actions: ["Tap reminder → Crop record"],
+      },
+      {
+        id: "notifications", title: "Notifications", group: "Account",
+        purpose: "Offers, pickups, payments, spray safe dates and weather warnings.",
+        ui: ["Grouped by Today / Earlier", "Icon per type", "Unread dot"],
+        api: ["GET /notifications"],
+        actions: ["Tap → related screen"],
+      },
+      {
+        id: "profile", title: "Profile & settings", group: "Account",
+        purpose: "Farmer details, lands total, bank, language and help.",
+        ui: ["Avatar, name, farmer code", "Village and Agrarian Services Centre", "Rows: Bank, Lands, Language, Help, Sign out"],
+        api: ["GET /users/me"],
+        actions: ["Language → Choose language"],
+      },
+    ],
+  },
   retailer: {
     key: "retailer", name: "Retailer App", short: "Retailer", user: "Paddy retailers (assemblers who buy from farmers and supply mills)",
     tagline: "Sell paddy to mills at a fair, locked price, track every lorry and get paid on day 3.",
@@ -559,4 +713,4 @@ export const apps: Record<AppKey, AppDef> = {
   },
 };
 
-export const appList = [apps.retailer, apps.driver, apps.worker];
+export const appList = [apps.farmer, apps.retailer, apps.driver, apps.worker];

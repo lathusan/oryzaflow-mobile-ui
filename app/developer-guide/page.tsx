@@ -5,6 +5,9 @@ export const metadata = { title: "Developer guide · OryzaFlow Mobile UI" };
 
 const endpoints = [
   ["Auth", "POST /auth/otp/request · POST /auth/otp/verify · POST /auth/worker", "All"],
+  ["Farmer records", "POST /farmers/register · GET/POST /lands · GET/POST /plantings · GET/POST /inputs (sprays, fertilizer)", "Farmer"],
+  ["Farmer sales", "POST /farm-listings · GET /farm-listings/mine · POST /farm-offers/:id/accept · /counter · /reject · GET /farm-sales · POST /farm-sales/:id/confirm-payment", "Farmer, Retailer"],
+  ["Market & weather", "GET /market/nearby-prices · GET /weather · GET /alerts?district=", "Farmer"],
   ["Profile & KYC", "GET /users/me · POST /retailers/register · GET /kyc/status · GET /drivers/invite/:token · POST /drivers/me", "Retailer, Driver"],
   ["Price board (Way A)", "GET /price-board?variety= (price + loads left, no mill name)", "Retailer"],
   ["Orders", "POST /orders · GET /orders · GET /orders/:id · POST /orders/:id/deposit", "Retailer"],
@@ -23,6 +26,9 @@ const endpoints = [
 const otherStatuses = [
   ["Offer / request", "sent → countered → accepted", "rejected, expired (12 h)"],
   ["Stock post", "open → paused → closed", "expired (7 days)"],
+  ["Farm listing (farmer)", "open → offer_accepted → sold", "paused, closed"],
+  ["Farm sale (farmer → retailer)", "agreed → picked_up → weighed → payment_recorded → paid", "disputed, cancelled"],
+  ["Spray record", "waiting (pre-harvest interval) → safe", "–"],
   ["Gate scan result", "valid", "wrong_mill, used, not_issued, expired"],
   ["Shift (worker)", "not_started → on_duty → on_break → ended", "–"],
 ];
@@ -32,7 +38,7 @@ export default function DeveloperGuide() {
     <>
       <section className="wrap app-hero">
         <div className="eyebrow">Developer guide</div>
-        <h1>How to build the <em style={{ color: "var(--brand)" }}>three apps</em></h1>
+        <h1>How to build the <em style={{ color: "var(--brand)" }}>four apps</em></h1>
         <p className="lead">A starting point for the mobile team, updated to the F1 flow chart and SRS (Phase 1: manual to system). It follows the stack in the OryzaFlow Project Proposal. Treat the API names as suggestions to agree with the backend team.</p>
       </section>
 
@@ -44,7 +50,7 @@ export default function DeveloperGuide() {
         </div>
 
         <div className="card pad">
-          <h3 style={{ fontFamily: "var(--font-display)", fontSize: 22, marginBottom: 10 }}>Recommended: one Flutter project, three app flavours</h3>
+          <h3 style={{ fontFamily: "var(--font-display)", fontSize: 22, marginBottom: 10 }}>Recommended: one Flutter project, four app flavours</h3>
           <p style={{ color: "var(--text-2)", marginBottom: 14 }}>Shared code (theme, widgets, API client, translations, offline queue) lives once. Each flavour sets its own app name, icon, colour and starting screen.</p>
           <pre>{`oryzaflow_mobile/
 ├─ lib/
@@ -53,18 +59,20 @@ export default function DeveloperGuide() {
 │  │  └─ widgets/      # Card, PrimaryButton, StatusPill, Stepper, MapView ...
 │  ├─ features/
 │  │  ├─ auth/         # splash, language, login, otp
+│  │  ├─ farmer/       # lands, crops, spray log, listings, offers, sales, prices, weather
 │  │  ├─ retailer/     # price board, book + deposit, stock posts, offers,
 │  │  │                # collection, assign driver, tracking, settlement, payments
 │  │  ├─ driver/       # invite, trip, confirm load, gate pass + QR, delivered
 │  │  └─ worker/       # shift, gate queue, scan, weighbridge, unloading, QC
-│  ├─ main_retailer.dart # flavour entry points
+│  ├─ main_farmer.dart # flavour entry points
+│  ├─ main_retailer.dart
 │  ├─ main_driver.dart
 │  └─ main_worker.dart
 ├─ assets/i18n/ta.json · si.json · en.json
-└─ android/app/src/{retailer,driver,worker}/   # icons + app names`}</pre>
+└─ android/app/src/{farmer,retailer,driver,worker}/   # icons + app names`}</pre>
         </div>
 
-        <div className="grid g3">
+        <div className="grid g4">
           {appList.map((a) => (
             <div key={a.key} className="card pad" style={{ borderTop: `5px solid ${a.color}` }}>
               <b>{a.name}</b>
@@ -74,7 +82,7 @@ export default function DeveloperGuide() {
   soft:    Color(0xFF${a.soft.slice(1).toUpperCase()}),
   deep:    Color(0xFF${a.deep.slice(1).toUpperCase()}),
 )`}</pre>
-              <p style={{ fontSize: 13.5, color: "var(--text-2)", marginTop: 10 }}>{a.screens.length} screens · <Link href={`/${a.key}/`} style={{ color: a.color, fontWeight: 700 }}>open →</Link></p>
+              <p style={{ fontSize: 13.5, color: "var(--text-2)", marginTop: 10 }}>{a.screens.length} screens · <Link href={`/${a.key}/`} style={{ color: a.ink ?? a.color, fontWeight: 700 }}>open →</Link></p>
             </div>
           ))}
         </div>
@@ -91,7 +99,7 @@ export default function DeveloperGuide() {
         </div>
 
         <div>
-          <h3 style={{ fontFamily: "var(--font-display)", fontSize: 22, marginBottom: 12 }}>Order status (same in the three apps, the mill dashboard and the backend)</h3>
+          <h3 style={{ fontFamily: "var(--font-display)", fontSize: 22, marginBottom: 12 }}>Order status (same in the Retailer, Driver and Mill Worker apps, the mill dashboard and the backend)</h3>
           <div className="table-wrap">
             <table>
               <thead><tr><th>#</th><th>Status</th><th>Meaning</th></tr></thead>
@@ -133,7 +141,7 @@ export default function DeveloperGuide() {
         <div className="card pad">
           <h3 style={{ fontSize: 18, marginBottom: 10 }}>Build order (MVP)</h3>
           <div className="flow" style={{ marginTop: 0 }}>
-            {["Auth + i18n + theme", "Retailer: price board, book, deposit", "Retailer: stock posts & offers", "Driver: trip, load, QR", "Worker: scan, weighbridge, QC", "Settlement & payments", "Offline sync + SMS", "Notifications"].map((s, i, arr) => (
+            {["Auth + i18n + theme", "Retailer: price board, book, deposit", "Retailer: stock posts & offers", "Driver: trip, load, QR", "Worker: scan, weighbridge, QC", "Settlement & payments", "Offline sync + SMS", "Notifications", "Farmer app (after F1)"].map((s, i, arr) => (
               <span key={s} style={{ display: "contents" }}><span><b style={{ color: "var(--brand)" }}>{i + 1}</b>{s}</span>{i < arr.length - 1 && <i style={{ color: "var(--brand)", fontStyle: "normal", fontWeight: 800 }}>→</i>}</span>
             ))}
           </div>

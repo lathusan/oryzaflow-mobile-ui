@@ -17,13 +17,13 @@ export default function DesignSystem() {
     <>
       <section className="wrap app-hero">
         <div className="eyebrow">Design system</div>
-        <h1>One look, <em style={{ color: "var(--brand)" }}>three colours</em></h1>
-        <p className="lead">All three apps share the same components, spacing and type. Only the primary colour changes, so each app is recognisable at a glance and the code stays shared.</p>
+        <h1>One look, <em style={{ color: "var(--brand)" }}>four colours</em></h1>
+        <p className="lead">All four apps share the same components, spacing and type. Only the primary colour changes, so each app is recognisable at a glance and the code stays shared.</p>
       </section>
 
       <section className="wrap">
         <h3 className="group-h" style={{ fontFamily: "var(--font-display)", fontSize: 22 }}>App colours</h3>
-        <div className="grid g3">
+        <div className="grid g4">
           {appList.map((a) => (
             <div key={a.key} className="card color-card">
               <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr" }}>
@@ -63,7 +63,7 @@ export default function DesignSystem() {
           {appList.map((a) => (
             <div key={a.key} className="card pad">
               <b>{a.name}</b>
-              <div className="comp-demo phone-kit" style={{ marginTop: 12, "--app": a.color, "--app-soft": a.soft, "--app-deep": a.deep, "--ink": "#0d1f17", "--ink-2": "#4f655b", "--ink-3": "#85988f", "--m-line": "#e3ece7" } as CSSProperties}>
+              <div className="comp-demo phone-kit" style={{ marginTop: 12, "--app": a.color, "--app-soft": a.soft, "--app-deep": a.deep, "--app-on": a.on ?? "#fff", "--app-ink": a.ink ?? a.color, "--ink": "#0d1f17", "--ink-2": "#4f655b", "--ink-3": "#85988f", "--m-line": "#e3ece7" } as CSSProperties}>
                 <div style={{ width: 170 }}><Btn>Primary</Btn></div>
                 <div style={{ width: 120 }}><Btn kind="ghost">Soft</Btn></div>
                 <div style={{ width: 110 }}><Btn kind="line">Line</Btn></div>

@@ -21,10 +21,10 @@ export default async function AppOverview({ params }: { params: Promise<{ app: s
   const a = apps[app as AppKey];
   if (!a) notFound();
   const screens = registry[a.key];
-  const accent = { "--accent": `var(--c-${a.key})` } as CSSProperties;
+  const accent = { "--accent": `var(--c-${a.key}-ink, var(--c-${a.key}))` } as CSSProperties;
 
   return (
-    <div style={accent}>
+    <div style={accent} className={`accent-${a.key}`}>
       <section className="wrap app-hero">
         <div className="crumb"><Link href="/">Overview</Link><span>/</span><span>{a.name}</span></div>
         <div className="eyebrow" style={{ marginTop: 18 }}>{a.user}</div>
